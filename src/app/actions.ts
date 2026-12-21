@@ -1,5 +1,5 @@
 "use server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { profiles } from "@/db/schema";
 import { getServerSession } from "next-auth";
 import { auth, enabled } from "@/auth";
@@ -9,7 +9,7 @@ export async function save(content: Data) {
   const owner = enabled && (await getServerSession(auth))?.user?.email;
   if (!owner || JSON.stringify(content).length > 500000)
     throw Error("Profile unavailable");
-  await db
+  await getDb()
     .insert(profiles)
     .values({ owner, content })
     .onConflictDoUpdate({ target: profiles.owner, set: { content } });
